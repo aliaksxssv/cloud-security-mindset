@@ -50,18 +50,35 @@ Entries are **appended** as dated sections — never overwritten:
 ```markdown
 ## 2026-06-30 — Default encryption rollout plan
 **Author:** Alex K
-- Switched all S3 buckets to SSE-S3 by default…
-**Why:** compliance requirement from review on 2026-06-15.
-**Decisions / outcomes:** …
+
+**Context:** review on 2026-06-15 flagged unencrypted buckets.
+
+**Decisions**
+- Default all S3 buckets to SSE-S3 — covers the compliance requirement at zero key-management cost; rejected SSE-KMS for now because per-request KMS charges on the log buckets were prohibitive.
+
+**Core facts**
+- 14 of 61 buckets were unencrypted; all 14 were pre-2024 and in the legacy account.
+
+**Open questions**
+- Whether the regulated-data buckets need CMK — depends on the retention policy, unanswered.
+
+**Sources**
+- Data Encryption Standard §4.2 — https://confluence.example.com/x/AbCd#encryption-at-rest — mandates CMK for regulated data; the reason SSE-KMS stays on the table (confluence)
+- AWS: Protecting data with server-side encryption — https://docs.aws.amazon.com/… — SSE-S3 vs SSE-KMS cost model (vendor-doc)
 ```
+
+Sections may be omitted when genuinely empty — never padded. **Sources** is the section most often skipped and the most expensive to reconstruct: record *why* each link mattered, not just the URL.
 
 Manual edits are welcome — stick to this format so the skill can keep parsing the file.
 
 ## How entries land here
 
-- **Automatically**: via the `security-compass` Claude Code skill in `.claude/skills/security-compass/`. When a discussion wraps up, you're asked whether to save the summary into project (shared) or user (private) memory. *Project* writes here, under the right `<domain>/<sec-id>/<scope>.md` path.
+- **On demand**: say *"update memory"* at any point. The `update-memory` skill (`.claude/skills/update-memory/`) drafts the entry, asks you to confirm, and appends it here — no need to switch topics first.
+- **Automatically**: via the `security-compass` skill when a discussion wraps up. It drafts the summary and hands the write to `update-memory`, so both routes produce the same format.
 - **Manually**: edit the file directly.
 
 ## Why this exists
 
-So colleagues (and future you) don't have to re-derive context every time a security topic comes up. Each entry is short, dated, and pinned to one control × scope — easy to skim, easy to cite, organized exactly the way AWS organizes its own guidance.
+So future you doesn't have to re-derive context every time a security topic comes up. Each entry is short, dated, and pinned to one control × scope — easy to skim, easy to cite, organized exactly the way AWS organizes its own guidance.
+
+These files are **git-ignored by default** — they stay in your working tree and do not reach the remote. Share one deliberately with `git add -f <path>`.

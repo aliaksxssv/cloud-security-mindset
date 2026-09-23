@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Machine-local Claude Code state
+.claude/settings.local.json
+
+# ---------------------------------------------------------------------------
+# Memory is local by default — notes do NOT sync with the remote.
+#
+# Everything under memory/ is ignored except the scaffolding that lets a fresh
+# clone explain itself: README.md files and .gitkeep placeholders.
+#
+# To share one file deliberately, opt in per file:
+#     git add -f memory/security/detection/sec04-bp01/cloud.md
+# ---------------------------------------------------------------------------
+/memory/**
+!/memory/**/
+!/memory/**/README.md
+!/memory/README.md
+!/memory/**/.gitkeep

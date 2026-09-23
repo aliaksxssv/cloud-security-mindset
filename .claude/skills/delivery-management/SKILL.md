@@ -31,7 +31,7 @@ Ground every delivery conversation in these principles. They answer most quick q
 
 ## Self-assessment — current state & constraints
 
-Delivery advice is only as good as its context. The self-assessment captures three stable dimensions in project memory at `memory/delivery/self-assessment.md` (git-tracked, shared with the team):
+Delivery advice is only as good as its context. The self-assessment captures three stable dimensions in project memory at `memory/delivery/self-assessment.md` (in-repo, git-ignored by default — local, not synced):
 
 1. **Company & compliance** — industry, and how strongly external compliance (PCI DSS, HIPAA, SOC 2, FedRAMP, …) binds the company. Regulated requirements become non-negotiable scope.
 2. **Security team** — size, capacity, and skills; determines effort feasibility and build-vs-buy.

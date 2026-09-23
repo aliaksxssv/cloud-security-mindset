@@ -1,6 +1,6 @@
 ---
 name: security-compass
-description: Anchor every discussion to BOTH (a) a specific AWS Well-Architected Security Pillar control (SECxx-BPyy) and (b) one of the 4Cs scopes — code, cloud, cluster, container (or cross). Invoke when the user signals a new topic — phrases like "new topic", "new discussion", "let's discuss", "I want to discuss", "talk about", "switch topic", "next topic", "start a discussion about", "change subject", or whole-domain phrasing like "discuss the whole <domain>", "review <domain>", "<domain> in general" — and ALSO at conversation start when CLAUDE.md hands off because no `**Active control:**` / `**Active domain:**` pin exists anywhere in the transcript (gate mode: the user's first substantive message is the topic, whatever it is; no substantive answer until the pin is emitted or the user explicitly proceeds without a control). The skill (1) closes the prior pinned discussion with a save prompt that lets the user choose project (shared via git) vs user (private) memory, (2) spawns an Explore subagent that maps the topic to a control AND detects scope from cues, (3) asks the user to confirm both axes, (4) loads prior notes — same control + same scope first, then sibling scopes, (5) pins {control, scope} for the rest of the discussion. Mid-discussion the user can say "switch scope to <X>" to re-pin scope without re-mapping the control.
+description: Anchor every discussion to BOTH (a) a specific AWS Well-Architected Security Pillar control (SECxx-BPyy) and (b) one of the 4Cs scopes — code, cloud, cluster, container (or cross). Invoke when the user signals a new topic — phrases like "new topic", "new discussion", "let's discuss", "I want to discuss", "talk about", "switch topic", "next topic", "start a discussion about", "change subject", or whole-domain phrasing like "discuss the whole <domain>", "review <domain>", "<domain> in general" — and ALSO at conversation start when CLAUDE.md hands off because no `**Active control:**` / `**Active domain:**` pin exists anywhere in the transcript (gate mode: the user's first substantive message is the topic, whatever it is; no substantive answer until the pin is emitted or the user explicitly proceeds without a control). The skill (1) closes the prior pinned discussion with a save prompt that lets the user choose project (in-repo, local) vs user (auto-memory) storage, (2) spawns an Explore subagent that maps the topic to a control AND detects scope from cues, (3) asks the user to confirm both axes, (4) loads prior notes — same control + same scope first, then sibling scopes, (5) pins {control, scope} for the rest of the discussion. Mid-discussion the user can say "switch scope to <X>" to re-pin scope without re-mapping the control.
 ---
 
 # AWS Security Topic Anchor (control × scope)
@@ -26,7 +26,7 @@ Do **not** re-invoke from scratch for follow-up turns inside an already-pinned d
 
 - Catalog (read by the matcher subagent, not by main context):
   `.claude/skills/security-compass/reference/security-pillar.md`
-- Project (shared, git-tracked) memory tree:
+- Project memory tree (in-repo; git-ignored by default — local, not synced):
   `memory/security/<domain-slug>/<sec-id-lowercased>/<scope>.md`
 - User (private) memory directory:
   the auto-memory directory named in the memory section of the system prompt (`<auto-memory-dir>` below).
@@ -47,29 +47,13 @@ If present:
 
 1. Draft a 3–6 bullet summary of what was discussed/decided under that pin.
 2. `AskUserQuestion`:
-   - **Save (shared with colleagues — project memory)** *(Recommended)*
+   - **Save to project memory (in-repo, local — not synced)** *(Recommended)*
    - **Save privately (user memory)**
    - **Edit summary first, then save**
    - **Skip — don't save**
 3. **Project save**:
-   - Path: `memory/security/<domain-slug>/<sec-id-lowercased>/<scope>.md` (control mode) or `memory/security/<domain-slug>/_domain/<scope>.md` (domain mode — domain-level notes live in a `_domain` folder alongside per-control folders to avoid colliding with any future `<sec-id>` folder named the same).
-   - Use Bash `mkdir -p` to ensure both domain and control folders exist.
-   - If the file doesn't exist, write a header on first save:
-     ```markdown
-     # SECxx-BPyy — <control title>  ·  scope: <scope>
-     AWS doc: <link from catalog>
-
-     ```
-     (For `_domain` files: `# <Domain name> — domain-wide notes · scope: <scope>`.)
-   - **Append** a new dated section (never overwrite):
-     ```markdown
-     ## <YYYY-MM-DD> — <short title>
-     **Author:** <git user.name if available, else "claude session">
-     <3–6 bullet summary>
-     **Why:** <motivation>
-     **Decisions / outcomes:** <bullets>
-     ```
-   - Author from Bash `git config user.name`; fall back to `claude session` if empty.
+   - **Delegate the write to the `update-memory` skill** (`.claude/skills/update-memory/`), which owns the entry format, the source-capture prompts, and the external-source registration offer. Hand it the destination — `memory/security/<domain-slug>/<sec-id-lowercased>/<scope>.md` (control mode) or `memory/security/<domain-slug>/_domain/<scope>.md` (domain mode; `_domain` avoids colliding with any future `<sec-id>` folder of the same name) — and the drafted summary. Do not re-implement the format here; a second copy will drift.
+   - Before handing off, scan the closing discussion for **external sources** that informed it (Confluence, Google Docs, repos, vendor docs, tickets) and pass them along — `update-memory` records each with the reason it matters and offers to register new HTTP sources with `doc-context`.
 4. **User save**: write to `<auto-memory-dir>/discussion-<sec-id-lowercased>-<scope>-<short-slug>.md` with the global memory frontmatter (`type: project`); update `MEMORY.md` with a one-line index entry.
 5. **Edit**: present the draft; user revises; then re-ask save destination.
 6. **Skip**: discard and proceed.
@@ -202,7 +186,7 @@ For the rest of this discussion:
 ## Notes
 
 - Catalog edits (new aliases, new scope cues) belong in `reference/security-pillar.md`, not in this `SKILL.md`.
-- Project memory under `memory/security/` is **git-tracked and shared**. User memory under `~/.claude/projects/.../memory/` is **private to this machine**.
+- Project memory under `memory/security/` is **in-repo but git-ignored by default** — it lives in the working tree and does not reach the remote unless the user opts a file in with `git add -f`. User memory under `~/.claude/projects/.../memory/` is **outside the repo and tied to its absolute path**. Both are local; never promise either one is shared with colleagues.
 - Append, never overwrite. Lazy-create folders on save.
 - `cross` is a real scope value, not a fallback for "unsure". Use `unknown` (and ask the user) when there are no scope cues at all.
 - `_domain` is reserved as a folder name under each domain for domain-mode notes; do not use it as a `<sec-id>` slug.

@@ -9,7 +9,7 @@ Team documentation (Confluence, Google Docs, wikis, policy portals) often holds 
 
 ## Files this skill maintains
 
-- **Registry** — `memory/docs/sources.md` (project memory, git-tracked; small, safe for main context):
+- **Registry** — `memory/docs/sources.md` (project memory, git-ignored like the rest of `memory/`; small, safe for main context):
 
   ```markdown
   # External doc sources
@@ -48,7 +48,7 @@ This skill never blocks: skipping registration or a rescan is always a valid out
 
 ### Step 1 — Register sources
 
-`AskUserQuestion`: does the team have HTTP-based docs describing the current state of security controls or security policies? Options: **Add sources now** / **Skip for now**. On "add", collect per source (free-text is fine): name, base URL, type, and — for authenticated sources — an access hint (e.g. the name of an env var holding a token, or "reachable from this machine"). Write the registry entries. **Never store credentials** in the registry; it is git-tracked.
+`AskUserQuestion`: does the team have HTTP-based docs describing the current state of security controls or security policies? Options: **Add sources now** / **Skip for now**. On "add", collect per source (free-text is fine): name, base URL, type, and — for authenticated sources — an access hint (e.g. the name of an env var holding a token, or "reachable from this machine"). Write the registry entries. **Never store credentials** in the registry — it is git-ignored today, but a user can opt any file in with `git add -f`, and access hints are readable by anyone with the working tree.
 
 ### Step 2 — Initial scan (background subagent)
 

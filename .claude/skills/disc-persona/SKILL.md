@@ -132,7 +132,7 @@ Treat the returned block as the operative style guide for the rest of the sessio
 ## Notes
 
 - **Persona modifies tone/style only.** It does not override the guardrails (no emojis unless asked, `file_path:line_number` citations, confirm destructive actions, prefer edits to new files, honor `security-compass` pins, etc.). The materialized persona file ends with the guardrails paragraph as a reminder — trust it.
-- **Persona is per-user, not shared.** Lives in the user's auto-memory directory, not in the git-tracked `memory/` tree.
+- **Persona is per-user, not per-repo.** Lives in the user's auto-memory directory, outside the repo entirely — not in the `memory/` tree (which is itself git-ignored by default).
 - **No `MEMORY.md` index entry needed.** The path is fixed and known to CLAUDE.md; indexing adds nothing.
 - **Reset.** To clear the persona and force a fresh pick on next session, delete `<auto-memory-dir>/agent_persona.md` or say "change buddy".
 - **Do not read `reference/personas.md` directly from main context.** If a future step needs details from the catalog, spawn a subagent for it — same discipline as the `security-compass` skill uses for its Security Pillar catalog.
