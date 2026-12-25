@@ -1,6 +1,6 @@
 ---
 name: doc-context
-description: Fetch extra security context from custom HTTP-based documentation — Confluence, Google Docs, wikis, policy portals — wherever the current state of security controls or a security policy with relevant requirements is described. Maintains a source registry (memory/docs/sources.md) and a per-domain link index (memory/docs/index/<domain-slug>.md) that security-compass consults on every new topic. Invoke when the user says "register docs", "add doc source", "scan docs", "rescan docs", "update doc index", or names a Confluence/Google Docs/policy URL as a context source — and at conversation start via CLAUDE.md handoff, on the very first conversation (no sources.md yet → offer registration + initial scan) or when any registered source's last scan is older than 7 days (offer a rescan with data-driven suggestions). Scans run in background subagents; registration and rescans are always skippable.
+description: Register, scan and index team HTTP docs — Confluence, Google Docs, wikis, policy portals — that describe the current state of security controls or policy requirements, into memory/docs/ for security-compass to pull per control. Use for "register docs", "add doc source", "scan/rescan docs", "update doc index", or when a docs URL is offered as context.
 ---
 
 # External doc context
@@ -9,7 +9,7 @@ Team documentation (Confluence, Google Docs, wikis, policy portals) often holds 
 
 ## Files this skill maintains
 
-- **Registry** — `memory/docs/sources.md` (project memory, git-ignored like the rest of `memory/`; small, safe for main context):
+- **Registry** — `memory/docs/sources.md` (small; safe to read in main context):
 
   ```markdown
   # External doc sources
@@ -48,7 +48,7 @@ This skill never blocks: skipping registration or a rescan is always a valid out
 
 ### Step 1 — Register sources
 
-`AskUserQuestion`: does the team have HTTP-based docs describing the current state of security controls or security policies? Options: **Add sources now** / **Skip for now**. On "add", collect per source (free-text is fine): name, base URL, type, and — for authenticated sources — an access hint (e.g. the name of an env var holding a token, or "reachable from this machine"). Write the registry entries. **Never store credentials** in the registry — it is git-ignored today, but a user can opt any file in with `git add -f`, and access hints are readable by anyone with the working tree.
+`AskUserQuestion`: does the team have HTTP-based docs describing the current state of security controls or security policies? Options: **Add sources now** / **Skip for now**. On "add", collect per source (free-text is fine): name, base URL, type, and — for authenticated sources — an access hint (e.g. the name of an env var holding a token, or "reachable from this machine"). Write the registry entries. **Never store credentials** in the registry — access hints only, readable by anyone with the working tree.
 
 ### Step 2 — Initial scan (background subagent)
 
@@ -78,7 +78,7 @@ When the gate (or the user) triggers a rescan review:
 
 ### Step 4 — How the index is consumed
 
-`security-compass` Step 4b does the lookup on every newly pinned topic: an `Explore` subagent reads `memory/docs/index/<domain-slug>.md` for the pinned control (all sections in domain mode), a second subagent fetches the matched links/anchors, and a ≤10-line **External context** digest is surfaced next to **Prior context**. This skill only maintains the data; it does not run the lookup itself.
+This skill maintains the data only. `security-compass` Step 4b performs the per-topic lookup; see that skill for the mechanics.
 
 ## Notes
 

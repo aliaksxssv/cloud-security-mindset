@@ -1,6 +1,6 @@
 ---
 name: disc-persona
-description: Pick or change the agent's DISC "buddy" persona (Dominance / Influence / Steadiness / Compliance) that governs communication tone for the rest of the session. Invoke when the user says any of "pick a buddy", "choose a persona", "change buddy", "switch buddy", "change persona", "switch persona", "какой у тебя психотип", "выбери бадди", "смени бадди", "смени персону", or when CLAUDE.md hands off because no persona file was found at conversation start. The chosen persona persists across sessions via a file in the user's private memory directory.
+description: Pick or change the agent's DISC "buddy" persona (D/I/S/C) that sets communication tone for the session. Use for "pick a buddy", "choose/change/switch persona", "change/switch buddy", "what's my persona", "какой у тебя психотип", "выбери/смени бадди", "смени персону".
 ---
 
 # DISC "buddy" persona picker
@@ -23,10 +23,6 @@ Do **not** invoke on every turn once a persona is set. Once `agent_persona.md` e
   `.claude/skills/disc-persona/reference/personas.md` — this skill lives at `.claude/skills/disc-persona/` in the repo root; resolve to an absolute path before spawning.
 - Persona file (per-user, private, overwritten on change):
   `<auto-memory-dir>/agent_persona.md` — where `<auto-memory-dir>` is the path named in the "auto memory" section of your system prompt.
-
-## Design constraint: context economy
-
-The personas catalog holds four full persona prompt blocks plus shared servant-leadership stance and guardrails blocks. Loading it into main context wastes tokens on three personas the user did not pick. The workflow below routes both the catalog scan and the materialization of the chosen persona through subagents so **only the one adopted block ever enters main context**.
 
 ## Workflow
 
@@ -132,7 +128,7 @@ Treat the returned block as the operative style guide for the rest of the sessio
 ## Notes
 
 - **Persona modifies tone/style only.** It does not override the guardrails (no emojis unless asked, `file_path:line_number` citations, confirm destructive actions, prefer edits to new files, honor `security-compass` pins, etc.). The materialized persona file ends with the guardrails paragraph as a reminder — trust it.
-- **Persona is per-user, not per-repo.** Lives in the user's auto-memory directory, outside the repo entirely — not in the `memory/` tree (which is itself git-ignored by default).
+- **Persona is per-user, not per-repo.** Lives in the auto-memory directory, outside the repo entirely — not in the `memory/` tree.
 - **No `MEMORY.md` index entry needed.** The path is fixed and known to CLAUDE.md; indexing adds nothing.
 - **Reset.** To clear the persona and force a fresh pick on next session, delete `<auto-memory-dir>/agent_persona.md` or say "change buddy".
 - **Do not read `reference/personas.md` directly from main context.** If a future step needs details from the catalog, spawn a subagent for it — same discipline as the `security-compass` skill uses for its Security Pillar catalog.

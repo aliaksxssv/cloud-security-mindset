@@ -49,7 +49,7 @@ Entries are **appended** as dated sections — never overwritten:
 
 ```markdown
 ## 2026-06-30 — Default encryption rollout plan
-**Author:** Alex K
+**Author:** Jane Doe
 
 **Context:** review on 2026-06-15 flagged unencrypted buckets.
 

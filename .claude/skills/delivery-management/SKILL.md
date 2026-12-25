@@ -1,6 +1,6 @@
 ---
 name: delivery-management
-description: Project delivery advisor. Use when planning projects or releases, setting goals or OKRs, prioritizing features or backlogs, decomposing epics/projects into smaller slices, negotiating scope/time/cost trade-offs, or coaching delivery leads and teams on leadership and feedback. ALSO invoked at the start of the very first conversation via CLAUDE.md handoff when no self-assessment file exists at memory/delivery/self-assessment.md — runs a skippable self-assessment of current state and constraints (company & external compliance, security team size & skills, budget posture) — and whenever the user says "run self-assessment", "resume assessment", "update the assessment", or answers a previously skipped assessment question.
+description: Delivery advice — project and release planning, goals/OKRs, RICE prioritization, backlog ordering, splitting epics into vertical slices, scope/time/cost trade-offs, coaching delivery leads on leadership and feedback. Also for "run self-assessment", "resume assessment", "update the self-assessment" (delivery context — compliance, team, budget).
 ---
 
 # Delivery Management
@@ -20,18 +20,18 @@ Ground every delivery conversation in these principles. They answer most quick q
 
 | Situation | Framework | Reference |
 |---|---|---|
-| Scope/deadline/budget negotiation, "can we add X and keep the date?" | Iron triangle (predictive vs adaptive), Cynefin to pick the mode — run the **triangle intake** below first | `references/triangle.md` |
-| Roadmap or sprint success criteria, "are we delivering value?" | Outcome vs output | `references/outcome-vs-output.md` |
-| Quarterly goals, alignment, tracking progress | OKRs (3×3, cascade, Admin Week, traffic-light tracking) | `references/okr.md` |
-| Ordering a backlog, choosing between features/projects | RICE scoring | `references/rice.md` |
-| Epic/project too big, planning granularity, unknowns | Splitting patterns, spikes, MVP, planning altitude | `references/decomposition.md` |
-| Leadership style, difficult conversations, giving feedback | Servant leadership (10 attributes), DISC adaptation, STAR/AR | `references/servant-leadership.md` |
+| Scope/deadline/budget negotiation, "can we add X and keep the date?" | Iron triangle (predictive vs adaptive), Cynefin to pick the mode — run the **triangle intake** below first | `reference/triangle.md` |
+| Roadmap or sprint success criteria, "are we delivering value?" | Outcome vs output | `reference/outcome-vs-output.md` |
+| Quarterly goals, alignment, tracking progress | OKRs (3×3, cascade, Admin Week, traffic-light tracking) | `reference/okr.md` |
+| Ordering a backlog, choosing between features/projects | RICE scoring | `reference/rice.md` |
+| Epic/project too big, planning granularity, unknowns | Splitting patterns, spikes, MVP, planning altitude | `reference/decomposition.md` |
+| Leadership style, difficult conversations, giving feedback | Servant leadership (10 attributes), DISC adaptation, STAR/AR | `reference/servant-leadership.md` |
 
-> **DISC disambiguation:** `references/servant-leadership.md` covers adapting to *other people's* DISC profiles when leading or coaching them. The agent's own voice is governed separately by the `disc-persona` skill (`.claude/skills/disc-persona/`), which already carries a servant-leadership stance — don't conflate the two.
+> **DISC disambiguation:** `reference/servant-leadership.md` covers adapting to *other people's* DISC profiles when leading or coaching them. The agent's own voice is governed separately by the `disc-persona` skill (`.claude/skills/disc-persona/`), which already carries a servant-leadership stance — don't conflate the two.
 
 ## Self-assessment — current state & constraints
 
-Delivery advice is only as good as its context. The self-assessment captures three stable dimensions in project memory at `memory/delivery/self-assessment.md` (in-repo, git-ignored by default — local, not synced):
+Delivery advice is only as good as its context. The self-assessment captures three stable dimensions in project memory at `memory/delivery/self-assessment.md`:
 
 1. **Company & compliance** — industry, and how strongly external compliance (PCI DSS, HIPAA, SOC 2, FedRAMP, …) binds the company. Regulated requirements become non-negotiable scope.
 2. **Security team** — size, capacity, and skills; determines effort feasibility and build-vs-buy.
@@ -93,6 +93,6 @@ Scope/time/cost negotiations need the self-assessment facts plus per-project spe
 
 1. **Pull the self-assessment** via the Explore-subagent summary (see the self-assessment flow above). If a dimension the negotiation needs is skipped or clearly stale, ask just that question now and persist the answer (flow steps 2–3).
 2. **Ask the per-project questions** in the same `AskUserQuestion` call: **deadlines** (only when the question is project-bound; fixes the time corner and drives how scope is allocated into the timebox) and a **project budget envelope** if it differs from the general budget posture. These are per-project — never persisted to the assessment file.
-3. **Pass everything verbatim** into the sub-agent prompt alongside the `references/triangle.md` path — assessment facts + per-project answers are "the user's inputs" in the protocol above.
+3. **Pass everything verbatim** into the sub-agent prompt alongside the `reference/triangle.md` path — assessment facts + per-project answers are "the user's inputs" in the protocol above.
 
 **Exception:** one-line factual questions ("what are the RICE factors?", "name the servant-leadership attributes") may be answered from the core principles above or by reading a single reference directly — no sub-agent needed.

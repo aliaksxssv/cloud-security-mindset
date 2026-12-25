@@ -1,22 +1,28 @@
 ---
 name: assess-aws
-description: Run a read-only AWS security assessment against the think-cnap framework, score each measure 0–3 with CLI evidence, submit the scores to thinkcnap.org, and offer to file the findings into this repo's memory/security/<domain>/<sec-id>/<scope>.md tree. Invoke when the user says "/assess-aws", "assess aws", "run an aws assessment", "score my aws account", "check our aws maturity", "submit to thinkcnap", or asks how mature a specific SECxx-BPyy control is in their live AWS account. Credentials are read from environment variables only — never prompted, never written to disk.
+description: Read-only AWS security assessment against the think-cnap framework — scores measures 0–3 from AWS CLI evidence, submits to thinkcnap.org, files findings into memory/security/. Use for "/assess-aws", "assess aws", "audit my aws account", "score/check our aws maturity", "submit to thinkcnap", or "how mature is SECxx-BPyy in our account".
 ---
 
 # AWS maturity assessment (think-cnap)
 
 Assess a live AWS environment against the [think-cnap](https://thinkcnap.org) security framework, score each measure with read-only AWS CLI evidence, submit the scores to thinkcnap.org, and — because measure IDs are `SECxx-BPyy-AWS-nnn` — file the evidence into this repo's control × scope memory tree so `security-compass` surfaces it as **Prior context** in later discussions.
 
+## When to invoke
+
+- `/assess-aws`, or "assess aws", "audit my aws account", "score our aws maturity", "submit to thinkcnap".
+- A question about how mature a specific `SECxx-BPyy` is **in the live account** — as opposed to what the team decided about it, which is `security-compass` + the control notes.
+- A re-run: `initial_maturity` preservation exists precisely so the same account can be scored repeatedly.
+
 ## Files this skill uses
 
 - **Rubric** — `.claude/skills/assess-aws/reference/maturity-scale.md`: the 0–3 scale, field semantics, `initial_maturity` preservation rule.
 - **API contract** — `.claude/skills/assess-aws/reference/thinkcnap-api.md`: the source of truth for thinkcnap.org endpoints, auth, and schemas. Never duplicate endpoints or schemas inline.
 - **Profile** — `memory/assessments/user-profile.md`: cached tooling answers, business context, and prior findings. **Git-ignored** — it holds a real AWS account id. Never holds credentials.
-- **Knowledge base** — `memory/security/<domain-slug>/<sec-id>/<scope>.md`: where confirmed findings are filed (Step 10).
+- **Control notes** — the `memory/security/` tree: where confirmed findings are filed at Step 10, via `update-memory`.
 
-Both reference files are **whole-file contracts read directly** — they are not multi-entry catalogs, so the repo's subagent-only rule for `.claude/skills/*/reference/` does not apply to them. The framework JSON fetched in Step 2 *is* multi-entry and is kept out of main context by the scratch-file discipline below.
+Both reference files are **whole-file contracts** — read them directly, not via a subagent. The multi-entry payload here is the framework JSON fetched in Step 2, kept out of main context by the scratch-file discipline below.
 
-## Guardrails
+## Operating rules
 
 - **Credentials live in environment variables only.** Never prompt for them, never read them from a file, never write them anywhere, never echo them. Mask as `***` if they must be referenced. Use `$THINKCNAP_API_TOKEN`, `$AWS_ACCESS_KEY_ID` etc. in commands — never inline the values.
 - **Read-only AWS.** Every check must be a describe/list/get call. If assessing a measure appears to need a mutating call, skip the measure and say why.
@@ -130,7 +136,7 @@ Write a one-line `key_finding` for every measure, scored or skipped (e.g. *"Mult
 4. Improvement timeframe? (6 months / 12 months / 18+ months)
 ```
 
-If `memory/delivery/self-assessment.md` exists, it already answers compliance posture, team size/skills and budget — have an `Explore` subagent return its ≤3-line summary and pre-fill questions 1–3 from it rather than re-asking. Confirm the pre-filled values; do not assume them silently.
+If `memory/delivery/self-assessment.md` exists it already answers compliance posture, team size/skills and budget — read it the way `delivery-management` prescribes and pre-fill questions 1–3. Confirm the pre-filled values; never assume them silently.
 
 Then save/overwrite `## Context` in the profile:
 
@@ -186,11 +192,11 @@ Apply edits, then proceed. Never skip this gate — Step 8 sends data to an exte
 - **Progress:** measures where `present_maturity > initial_maturity`.
 - Link: `https://thinkcnap.org`.
 
-### Step 10 — File findings into the knowledge base
+### Step 10 — File findings as control notes
 
 The assessment produced dated, evidenced notes about specific controls — exactly what `memory/security/` exists to hold. Offer to file them.
 
-**Map each measure to a path.** `<sec-id>` is the lowercased `SECxx-BPyy` prefix of `measure_id`; `<domain-slug>` comes from the SEC number, not from the API's domain name:
+**Map each measure to a path.** `<sec-id>` is the lowercased `SECxx-BPyy` prefix of `measure_id`. `<domain-slug>` comes from the SEC number, not from the API's domain name — the authoritative mapping lives in `.claude/skills/security-compass/reference/security-pillar.md`; the table below is a convenience copy, so prefer the catalog if they ever disagree:
 
 | SEC | domain-slug |
 |---|---|
@@ -211,7 +217,7 @@ The assessment produced dated, evidenced notes about specific controls — exact
 - **Pick a subset** — user names the measure ids.
 - **Skip** — findings stay in the profile and on thinkcnap.org only.
 
-**Write format** — `mkdir -p` the folders, write the standard header on first creation, then **append** (never overwrite) a dated section per `memory/security/README.md`:
+**Write format** — delegate the write to `update-memory` Step 3, which owns the entry format. Pass it this content:
 
 ```markdown
 ## <YYYY-MM-DD> — AWS assessment: <measure name>
@@ -223,7 +229,7 @@ The assessment produced dated, evidenced notes about specific controls — exact
 **Decisions / outcomes:** <the action items>
 ```
 
-All of `memory/` is git-ignored by default, so the account id does not reach the remote from either the profile or `memory/security/`. It is still written to the working tree in plain text — say so once if the user has not already accepted it, and note that opting a note in with `git add -f` would publish it.
+The account id is written to the working tree in plain text — say so once if the user has not already accepted it.
 
 This step does not pin a control. If the user wants to discuss a finding afterwards, that is a normal `security-compass` new-topic trigger.
 
@@ -231,4 +237,4 @@ This step does not pin a control. If the user wants to discuss a finding afterwa
 
 - **Read-only by design.** The `SecurityAudit` managed policy is the intended permission boundary; the skill never needs more.
 - **Skipped ≠ zero.** A skip means the evidence was insufficient. Submitting a `0` for it would be a fabricated baseline that `initial_maturity` then preserves forever.
-- **The profile is machine-local.** All of `memory/` is git-ignored by default; the profile additionally holds raw evidence naming a real AWS account and its weaknesses. Durable conclusions belong in `memory/security/` (Step 10), which is where a user would opt in from if they ever chose to share one.
+- **The profile holds raw evidence** naming a real AWS account and its weaknesses. Durable conclusions belong in the control notes written at Step 10.

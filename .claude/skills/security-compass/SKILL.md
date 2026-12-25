@@ -1,6 +1,6 @@
 ---
 name: security-compass
-description: Anchor every discussion to BOTH (a) a specific AWS Well-Architected Security Pillar control (SECxx-BPyy) and (b) one of the 4Cs scopes — code, cloud, cluster, container (or cross). Invoke when the user signals a new topic — phrases like "new topic", "new discussion", "let's discuss", "I want to discuss", "talk about", "switch topic", "next topic", "start a discussion about", "change subject", or whole-domain phrasing like "discuss the whole <domain>", "review <domain>", "<domain> in general" — and ALSO at conversation start when CLAUDE.md hands off because no `**Active control:**` / `**Active domain:**` pin exists anywhere in the transcript (gate mode: the user's first substantive message is the topic, whatever it is; no substantive answer until the pin is emitted or the user explicitly proceeds without a control). The skill (1) closes the prior pinned discussion with a save prompt that lets the user choose project (in-repo, local) vs user (auto-memory) storage, (2) spawns an Explore subagent that maps the topic to a control AND detects scope from cues, (3) asks the user to confirm both axes, (4) loads prior notes — same control + same scope first, then sibling scopes, (5) pins {control, scope} for the rest of the discussion. Mid-discussion the user can say "switch scope to <X>" to re-pin scope without re-mapping the control.
+description: Pin every discussion to an AWS Well-Architected Security Pillar control (SECxx-BPyy) plus a 4Cs scope (code/cloud/cluster/container/cross), and load prior notes for that pair. Use when the user opens a topic — "new topic", "let's discuss X", "talk about X", "switch/next topic", "change subject", "review <security domain>", "<security domain> in general" — or says "switch scope to <X>".
 ---
 
 # AWS Security Topic Anchor (control × scope)
@@ -26,7 +26,7 @@ Do **not** re-invoke from scratch for follow-up turns inside an already-pinned d
 
 - Catalog (read by the matcher subagent, not by main context):
   `.claude/skills/security-compass/reference/security-pillar.md`
-- Project memory tree (in-repo; git-ignored by default — local, not synced):
+- Project memory tree:
   `memory/security/<domain-slug>/<sec-id-lowercased>/<scope>.md`
 - User (private) memory directory:
   the auto-memory directory named in the memory section of the system prompt (`<auto-memory-dir>` below).
@@ -47,7 +47,7 @@ If present:
 
 1. Draft a 3–6 bullet summary of what was discussed/decided under that pin.
 2. `AskUserQuestion`:
-   - **Save to project memory (in-repo, local — not synced)** *(Recommended)*
+   - **Save to project memory** *(Recommended)*
    - **Save privately (user memory)**
    - **Edit summary first, then save**
    - **Skip — don't save**
@@ -113,6 +113,8 @@ Then `AskUserQuestion`:
 
 **Rule**: if `scope_confidence: low` OR `scope: unknown`, do NOT default-confirm. Always show the scope picker explicitly before pinning.
 
+**If the matcher returned `confidence: low`, or no usable control at all, go to Step 5 now** — do not run Steps 4 or 4b. There are no prior notes to load for a control that was never picked.
+
 For `mode: domain`: same flow but no control row, no alternatives; the scope question still applies.
 
 ### Step 4 — Load prior notes (scope-first)
@@ -152,7 +154,9 @@ After prior notes, check for `memory/docs/index/<domain-slug>.md` (read-only `ls
 
 If the index folder doesn't exist, skip silently (the `doc-context` skill hasn't been initialized). On a scope-only switch, skip Step 4b — index entries are per control, not per scope, so the digest is unchanged.
 
-If `confidence: low` or the subagent can't pick a usable BP/domain — including when the topic is not a security topic at all (repo maintenance, skill editing, tooling questions), which the gate handoff makes a routine case:
+### Step 5 — No usable match (the gate's escape hatch)
+
+**Reachable from Step 3, not only from here.** If `confidence: low` or the subagent can't pick a usable BP/domain — including when the topic is not a security topic at all (repo maintenance, skill editing, tooling questions), which the gate handoff makes a routine case — come straight here, skipping Steps 4 and 4b entirely:
 
 1. Surface the closest pillar/domain.
 2. `AskUserQuestion`:
@@ -186,7 +190,6 @@ For the rest of this discussion:
 ## Notes
 
 - Catalog edits (new aliases, new scope cues) belong in `reference/security-pillar.md`, not in this `SKILL.md`.
-- Project memory under `memory/security/` is **in-repo but git-ignored by default** — it lives in the working tree and does not reach the remote unless the user opts a file in with `git add -f`. User memory under `~/.claude/projects/.../memory/` is **outside the repo and tied to its absolute path**. Both are local; never promise either one is shared with colleagues.
-- Append, never overwrite. Lazy-create folders on save.
+- Project memory is the in-repo `memory/` tree; user memory is the auto-memory directory named in the memory section of the system prompt. Both are local — see the memory section of `CLAUDE.md` for how to talk about them.
 - `cross` is a real scope value, not a fallback for "unsure". Use `unknown` (and ask the user) when there are no scope cues at all.
 - `_domain` is reserved as a folder name under each domain for domain-mode notes; do not use it as a `<sec-id>` slug.

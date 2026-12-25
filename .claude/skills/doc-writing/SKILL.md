@@ -1,6 +1,6 @@
 ---
 name: doc-writing
-description: Structure any documentation around four questions — What, Why, How, Who — so a reader can scan it top-to-bottom and get oriented fast. Applies to docs in a repo (README, guides, comments-as-docs) AND to docs written for external platforms — Confluence, Google Docs, Notion, wikis, policy portals, an email that is really a doc. Invoke when the user asks to write, update, add, or revise documentation — "write docs", "update the docs", "document this", "add documentation", "write a README", "write up X", "draft a Confluence page", "write a Google Doc", "explain this in the docs", "revise the doc" — and also whenever a doc is being produced as part of a larger task, even if nobody said the word "documentation".
+description: Structure any doc — repo README/guide, or Confluence, Google Docs, Notion, wiki, policy page, a doc-shaped email — as What, Why, How, Who. Use when asked to write, update, revise or review documentation ("document this", "write a README", "draft a Confluence page", "write up X"), and whenever a task produces a doc as a byproduct.
 ---
 
 # Doc structure — What / Why / How / Who
@@ -14,7 +14,7 @@ Every doc answers four questions, in this order:
 
 This holds regardless of where the doc lands. What changes by platform is **delivery** — headings, navigation, and how ownership is recorded — not the structure.
 
-## Rules
+## How to apply it
 
 - **Answer all four, but don't pad.** If a section is genuinely one line, ship one line. Never invent a "Who" to fill the slot — if ownership is unknown, say so or ask.
 - **Wording can flex.** Headings adapt to the material (*Overview / Rationale / Usage / Audience*, or *What it does / Why it matters / How to run it / Who maintains it*) as long as each question is clearly answered and the order holds.
@@ -61,9 +61,8 @@ When asked to update rather than write, audit before editing and report in one s
 
 Then propose the reorganisation. Rewrite only what the audit justifies.
 
-## Guardrails
+## Notes
 
-- Don't create new documentation files unless the user asked for one; prefer editing the existing doc.
-- No emojis unless the user asks.
-- When referencing code, cite `file_path:line_number`.
+- The repo guardrails in `CLAUDE.md` hold unchanged; the only doc-specific one: don't create a new documentation file unless the user asked for one — prefer editing the existing doc.
 - Project conventions win. If the working directory defines house rules (`CLAUDE.md`, a style guide, an active topic pin), follow them over anything here.
+- **vs `update-memory`.** "Document this" and "remember this" are near-synonyms with opposite destinations. If the user names an artifact — a README, a page, a doc — it is this skill. If they name none, it is a memory entry: use `update-memory`.

@@ -1,6 +1,6 @@
 ---
 name: update-memory
-description: Write what this conversation established into the repo's local memory/ tree. The primary destination is a Security Pillar control note — memory/security/<domain>/<sec-id>/<scope>.md — and cross-cutting decisions that map to no control go to memory/decisions/. Every entry carries decisions and their rationale, durable facts that took effort to establish, open questions, and links to the external sources behind them (Confluence, Google Docs, repositories, vendor docs, tickets). Invoke whenever the user says "update memory", "save to memory", "update local memory", "remember this", "write this down", "save this discussion", "add to the knowledge base", names a control to record something under, or asks to record a decision or a useful link for later. "Memory" in this repo always means the in-repo memory/ folder, never the private auto-memory directory, unless the user explicitly says private or personal.
+description: Write this conversation's decisions and rationale, durable facts, open questions and source links into the repo's memory/ tree — a control note at memory/security/<domain>/<sec-id>/<scope>.md, or memory/decisions/ when no control fits. Use for "update memory", "save to memory", "remember this", "write this down", "save this discussion", "add to the knowledge base", or "record this under SECxx-BPyy". Means the in-repo tree unless the user says private.
 ---
 
 # Update local memory
@@ -56,7 +56,7 @@ memory/security/<domain-slug>/<sec-id>/<scope>.md      # control mode, e.g. data
 memory/security/<domain-slug>/_domain/<scope>.md       # domain mode  — `_domain` is reserved
 ```
 
-`<sec-id>` is the lowercased best-practice id; `<scope>` is one of `code` | `cloud` | `cluster` | `container` | `cross`. Scope matters as much as the control — the same BP is a different note in each. When the content genuinely spans scopes, write `cross`, not an arbitrary pick.
+`<sec-id>` is the lowercased best-practice id. Scope matters as much as the control — the same BP is a different note in each; when the content genuinely spans scopes write `cross`, not an arbitrary pick.
 
 **Fallback — no control fits.** Only when the content maps to no `SECxx-BPyy` at all (repo conventions, tooling choices, process calls): `memory/decisions/<slug>.md`. Offer the control route first; take this one when the user confirms it, or when the topic is plainly not about a security control.
 
@@ -115,7 +115,7 @@ Skip the offer silently when no new HTTP source appeared.
 
 State the path written and the section title. Then, because **`memory/` is git-ignored by default**, add one line: the entry is local only, and sharing it is `git add -f <path>`. Don't nag — say it once.
 
-## Rules
+## Notes
 
 - **Append, never overwrite.** Existing sections are other people's work, including your past self's.
 - **One entry per invocation.** If the conversation covered two unrelated topics, write two entries to two paths, and say so.
@@ -123,3 +123,4 @@ State the path written and the section title. Then, because **`memory/` is git-i
 - **Write for a cold reader.** No "as discussed above", no pronouns pointing at the transcript. The transcript will be gone.
 - **Don't duplicate the repo.** Skip anything readable from code, config, or git history. Record the *decision* and the *why*, not the diff.
 - **Sources are not optional when they exist.** If the discussion leaned on an external page and it is not in the entry, the entry is incomplete.
+- **vs `doc-writing`.** "Remember this" and "document this" are near-synonyms with opposite destinations. If the user names an artifact — a README, a page, a doc — it is `doc-writing`. If they name none, the destination is `memory/` and it is this skill.
