@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" role="img" aria-labelledby="t d" font-family="Avenir Next, Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">How the assessment works</title><desc id="d">Profile, then questions and checks, then scores in four layers, then a report with a roadmap. Optionally the scores go to ThinkCNAP and the findings to local notes.</desc>
+<rect width="1200" height="470" rx="14" fill="#F3F6F9"/>
+<text x="36" y="58" font-size="30" font-weight="700" fill="#16222F">From a conversation to a security roadmap</text>
+<text x="36" y="90" font-size="19" fill="#55657A">No account and no cloud access needed to start</text>
+<rect x="36" y="120" width="252" height="150" rx="10" fill="#FFFFFF" stroke="#1F78BE" stroke-width="1.5"/>
+<text x="56" y="162" font-size="22" font-weight="700" fill="#16222F">Profile</text><text x="56" y="202" font-size="19" fill="#55657A">Your company and how</text><text x="56" y="228" font-size="19" fill="#55657A">you like to work</text>
+<rect x="328" y="120" width="252" height="150" rx="10" fill="#FFFFFF" stroke="#1F78BE" stroke-width="1.5"/>
+<text x="348" y="162" font-size="22" font-weight="700" fill="#16222F">Questions, checks</text><text x="348" y="202" font-size="19" fill="#55657A">Claude asks, or looks</text><text x="348" y="228" font-size="19" fill="#55657A">read-only itself</text>
+<line x1="293" y1="195" x2="322" y2="195" stroke="#55657A" stroke-width="2" /><path d="M-9,-6 L0,0 L-9,6" transform="translate(322,195) rotate(0)" fill="none" stroke="#55657A" stroke-width="2"/>
+<rect x="620" y="120" width="252" height="150" rx="10" fill="#FFFFFF" stroke="#1F78BE" stroke-width="1.5"/>
+<text x="640" y="162" font-size="22" font-weight="700" fill="#16222F">Scores</text><text x="640" y="202" font-size="19" fill="#55657A">0 to 3 for every measure</text><text x="640" y="228" font-size="19" fill="#55657A">in four layers</text>
+<line x1="585" y1="195" x2="614" y2="195" stroke="#55657A" stroke-width="2" /><path d="M-9,-6 L0,0 L-9,6" transform="translate(614,195) rotate(0)" fill="none" stroke="#55657A" stroke-width="2"/>
+<rect x="912" y="120" width="252" height="150" rx="10" fill="#FFFFFF" stroke="#1F78BE" stroke-width="1.5"/>
+<text x="932" y="162" font-size="22" font-weight="700" fill="#16222F">Report</text><text x="932" y="202" font-size="19" fill="#55657A">Radar, risks and a</text><text x="932" y="228" font-size="19" fill="#55657A">P0 / P1 / P2 roadmap</text>
+<line x1="877" y1="195" x2="906" y2="195" stroke="#55657A" stroke-width="2" /><path d="M-9,-6 L0,0 L-9,6" transform="translate(906,195) rotate(0)" fill="none" stroke="#55657A" stroke-width="2"/>
+<rect x="36" y="350" width="544" height="86" rx="10" fill="none" stroke="#55657A" stroke-width="1.5" stroke-dasharray="6 5"/><text x="56" y="386" font-size="21" font-weight="700" fill="#16222F">Local notes</text><text x="56" y="415" font-size="19" fill="#55657A">Findings by control, for later discussions</text>
+<rect x="620" y="350" width="544" height="86" rx="10" fill="none" stroke="#55657A" stroke-width="1.5" stroke-dasharray="6 5"/><text x="640" y="386" font-size="21" font-weight="700" fill="#16222F">ThinkCNAP, optional</text><text x="640" y="415" font-size="19" fill="#55657A">Only the scores, only after your yes</text>
+<path d="M746.0,270 V310 H308.0 V338" fill="none" stroke="#55657A" stroke-width="2" stroke-dasharray="6 5"/><path d="M-6,-9 L0,0 L6,-9" transform="translate(308.0,343)" fill="none" stroke="#55657A" stroke-width="2"/>
+<path d="M746.0,310 V338" fill="none" stroke="#55657A" stroke-width="2" stroke-dasharray="6 5"/><path d="M-6,-9 L0,0 L6,-9" transform="translate(746.0,343)" fill="none" stroke="#55657A" stroke-width="2"/></svg>

@@ -16,7 +16,9 @@ Trigger when the user opens a new line of work:
 - "switch topic", "next topic", "change subject"
 - "start a discussion about …"
 - whole-domain phrasing: "discuss the whole <domain>", "review <domain>", "<domain> in general", "everything about <domain>"
-- **CLAUDE.md gate handoff**: fresh session (or no `**Active control:**` / `**Active domain:**` pin anywhere in the transcript) and the user sends their first substantive message — whatever the topic, no explicit new-topic phrase needed. Treat that message as the topic statement. In gate mode Step 1 naturally no-ops (there is no prior pin to close).
+- **First security topic of a session**: no `**Active control:**` / `**Active domain:**` pin in the transcript and the user asks about a security topic, no explicit new-topic phrase needed. Treat that message as the topic statement. Step 1 naturally no-ops (there is no prior pin to close).
+
+Do **not** invoke for an assessment (`cloud-security-assess`), profile or persona changes, documentation work, or maintenance of this repository. They need no pin.
 
 Also handle the **scope-only switch** mid-discussion: "switch scope to <code|cloud|cluster|container|cross>". In that case skip Steps 1–3 and 5; just re-emit the pin with the new scope and re-run Step 4.
 
@@ -35,7 +37,7 @@ Do **not** re-invoke from scratch for follow-up turns inside an already-pinned d
 
 ## Workflow
 
-**Hard rule — the pin gates the discussion.** Do not answer the user's underlying question until Step 6 has emitted the pin, or the user has explicitly chosen **Proceed without a control** in Step 5. This is the compass counterpart of the persona gate in CLAUDE.md: clarify first, then work.
+**Hard rule — the pin gates the discussion.** Do not answer the user's underlying question until Step 6 has emitted the pin, or the user has explicitly chosen **Proceed without a control** in Step 5. Clarify first, then work.
 
 ### Step 1 — Close out the previous discussion (if one is pinned)
 
@@ -154,9 +156,9 @@ After prior notes, check for `memory/docs/index/<domain-slug>.md` (read-only `ls
 
 If the index folder doesn't exist, skip silently (the `doc-context` skill hasn't been initialized). On a scope-only switch, skip Step 4b — index entries are per control, not per scope, so the digest is unchanged.
 
-### Step 5 — No usable match (the gate's escape hatch)
+### Step 5 — No usable match
 
-**Reachable from Step 3, not only from here.** If `confidence: low` or the subagent can't pick a usable BP/domain — including when the topic is not a security topic at all (repo maintenance, skill editing, tooling questions), which the gate handoff makes a routine case — come straight here, skipping Steps 4 and 4b entirely:
+**Reachable from Step 3, not only from here.** If `confidence: low` or the subagent can't pick a usable BP/domain, come straight here, skipping Steps 4 and 4b entirely:
 
 1. Surface the closest pillar/domain.
 2. `AskUserQuestion`:
@@ -164,7 +166,7 @@ If the index folder doesn't exist, skip silently (the `doc-context` skill hasn't
    - **Proceed without a control** — explicitly note *no SEC control pinned for this discussion*; skip Step 4 and Step 6 pinning. Mark this option *(Recommended)* and list it first when the topic is clearly not a security topic, so the opt-out is one click.
    - **Rephrase the topic** → re-run Step 2
 
-Choosing **Proceed without a control** satisfies the gate: the clarification exchange happened, the user decided. Note *no pin* explicitly and continue with normal work.
+Choosing **Proceed without a control** is enough: the user decided. Note *no pin* explicitly and continue with normal work.
 
 ### Step 6 — Pin {control, scope}
 

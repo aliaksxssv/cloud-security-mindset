@@ -38,8 +38,7 @@ Both are created lazily. Entries are **replaced per source+url on rescan** (curr
 
 ## When to invoke
 
-- **CLAUDE.md gate handoff, first conversation** — `memory/docs/sources.md` does not exist: offer registration + initial scan.
-- **CLAUDE.md gate handoff, stale scan** — any source's `Last scan` is older than 7 days: offer a rescan (Step 3). Never rescan without asking.
+- **Session start, stale scan** — a registry exists and any source's `Last scan` is older than 7 days: offer a rescan (Step 3). Never rescan without asking.
 - **On demand** — "register docs", "add doc source", "scan docs", "rescan docs", "update doc index", or the user pastes a docs URL as a context source.
 
 This skill never blocks: skipping registration or a rescan is always a valid outcome.
@@ -66,7 +65,7 @@ When a scan finishes, update the source's `Last scan` and `Stats` lines in the r
 
 ### Step 3 — Staleness check & rescan suggestions
 
-When the gate (or the user) triggers a rescan review:
+When the session start (or the user) triggers a rescan review:
 
 1. Read `memory/docs/sources.md` (main context — it is small). List sources whose `Last scan` is older than 7 days.
 2. Suggest what to rescan **based on the recorded stats**: prioritize sources whose entries feed the domains the team actually uses (folders present under `memory/security/`) and those with the most indexed entries; deprioritize sources that yielded little.

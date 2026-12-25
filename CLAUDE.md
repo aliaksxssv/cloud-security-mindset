@@ -1,6 +1,11 @@
 # cloud-security-mindset — Claude conventions
 
-A shared knowledge base for cloud-native security work. Every discussion is pinned to a `{control, scope}` pair:
+A template that anyone can copy to assess and improve cloud-native security with Claude. It does two things:
+
+- **Assess** — questions and read-only checks become scores, a report and a roadmap (`cloud-security-assess`).
+- **Discuss** — security topics are pinned to a `{control, scope}` pair and the decisions are remembered (`security-compass`, `update-memory`).
+
+The pair:
 
 1. **Control** — a best practice from the [AWS Well-Architected Security Pillar](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html) (`SECxx-BPyy`).
 2. **Scope** — one of the **4Cs**: **code, cloud, cluster, container** (plus `cross` for genuinely multi-scope work).
@@ -14,14 +19,15 @@ Each skill's own `SKILL.md` is the authority on how it works. This file only say
 | Skill | Reach for it when |
 | --- | --- |
 | `security-compass` | The user opens a new topic, or no pin exists yet. Maps topic → `{control, scope}`, loads prior notes, emits the pin. |
-| `update-memory` | Anything should be written into `memory/`. **Owns every write to that tree** — other skills delegate to it rather than carrying their own copy of the format. |
-| `assess-aws` | `/assess-aws` — scoring a live AWS account against the think-cnap framework. |
+| `update-memory` | A note should be written into `memory/security/` or `memory/decisions/`. **Owns the format of every note** — other skills delegate to it. |
+| `cloud-security-assess` | `/cloud-security-assess` — a maturity assessment by conversation in the four layers, the report with P0/P1/P2, sending scores to ThinkCNAP. No pin needed. |
+| `cloud-security-profile` | Company facts and working preferences in `memory/profile.md`, or a change to them. |
 | `doc-context` | Registering, scanning, or re-indexing external HTTP doc sources. |
 | `doc-writing` | Writing or revising documentation, in this repo or for Confluence/Google Docs. |
-| `delivery-management` | Delivery planning, prioritization, scope trade-offs, coaching; and the delivery self-assessment. |
+| `delivery-management` | Delivery planning, prioritization, scope trade-offs, coaching. |
 | `disc-persona` | Picking or changing the DISC "buddy" persona. |
 
-**Reference files are subagent-only when they are catalogs.** A file under `.claude/skills/*/reference/` that holds many entries of which one gets used (`security-pillar.md`, `personas.md`, the delivery frameworks) must be read by a subagent so the unchosen entries never enter main context. A reference file read whole on every run (`assess-aws`'s rubric and API contract) is not a catalog — read it directly. The skill that owns the file says which it is.
+**Reference files are subagent-only when they are catalogs.** A file under `.claude/skills/*/reference/` that holds many entries of which one gets used (`security-pillar.md`, `personas.md`, the delivery frameworks) must be read by a subagent so the unchosen entries never enter main context. A reference file read whole when needed (everything in `cloud-security-assess`) is not a catalog — read it directly. The skill that owns the file says which it is.
 
 ## Memory
 
@@ -30,8 +36,8 @@ memory/security/<domain>/<sec-id>/<scope>.md   # the core tree; seven domain fol
 memory/security/<domain>/_domain/<scope>.md    # domain-wide notes; `_domain` reserved
 memory/decisions/<slug>.md                     # cross-cutting, maps to no SEC control
 memory/docs/                                   # external source registry + link index (lazy)
-memory/delivery/                               # delivery self-assessment (lazy)
-memory/assessments/                            # assess-aws working state (lazy)
+memory/profile.md                              # the profile (lazy)
+memory/assessments/                            # assessment files and reports (lazy)
 ```
 
 - **`memory/` is local by default.** `.gitignore` excludes everything under it except `README.md` and `.gitkeep`, so a clone gets the structure and the skills but none of the notes. Sharing one file is an explicit opt-in: `git add -f <path>`.
@@ -41,6 +47,11 @@ memory/assessments/                            # assess-aws working state (lazy)
 
 ## Working conventions
 
+- **One question at a time**, with a short reason why it matters. No batches of questions.
+- **Propose first.** Give options and a recommendation, change things after an explicit yes. "I think we should…" is an invitation to discuss.
+- **Plain words.** Explain a term, code or number the first time it appears.
+- **Show the evidence.** Say what was checked and how. Mark what is only assumed.
+- **Never show secrets.** Keys, tokens and passwords are not printed, not even in part.
 - **Honour the pin.** Once `**Active control:**` or `**Active domain:**` appears in the transcript, all later work stays scoped to that `{control, scope}` pair. Cite both briefly on non-obvious recommendations (*"aligned with SEC03-BP02 / cluster"*).
   ```
   **Active control:** SEC08-BP02 — Enforce encryption at rest  (domain: data-protection, scope: cloud)
@@ -60,21 +71,20 @@ These hold regardless of persona, pin, or skill:
 - Prefer edits to new files; don't create documentation files unless asked.
 - Live-environment work is read-only, and credentials come from environment variables only — never prompted for, written to a file, or echoed.
 
-## Session-start gate
+## Session start
 
-At the start of a new conversation, before the first substantive response, resolve these **in order**. Run each check yourself — a cheap `ls` or `Read` — and invoke the skill **only** when the check says to. Loading a skill body to ask a question the check already answered is the thing this gate is written to avoid.
+Before the first answer, with plain file reads and without loading skills:
 
-**1. Persona.** `Read` `agent_persona.md` in the auto-memory directory (path is in the memory section of the system prompt) and adopt that tone silently. If absent → invoke `disc-persona`. "change buddy" / "смени бадди" re-triggers it any time.
+1. **Profile.** Read `memory/profile.md` and follow the working preferences: language, role, level of detail. If it is missing, answer the request and offer the `cloud-security-profile` skill in one line.
+2. **Persona.** If `agent_persona.md` exists in the auto-memory directory (path in the memory section of the system prompt), adopt its tone silently. If not, use a neutral tone and do not ask.
+3. **External docs.** Only if `memory/docs/sources.md` exists: when a `Last scan` is older than 7 days, offer a rescan in one line (`doc-context`).
 
-**2. External docs.** `ls memory/docs/sources.md`.
-- Absent → ask in one line whether to register HTTP doc sources. Invoke `doc-context` **only on yes**.
-- Present → read it (it is small) and compare each `Last scan` with today. Any older than **7 days** → offer a rescan. Invoke `doc-context` **only on yes**.
-- Never blocks. Skipping is always valid.
+**Then the request decides:**
 
-**3. Compass.** If no `**Active control:**` / `**Active domain:**` line exists anywhere in the transcript, invoke `security-compass` before answering — whatever the topic, repo maintenance included. Treat the first substantive message as the topic statement.
-- This one **blocks**: continue only once the pin is emitted, or the user chooses **Proceed without a control** (the skill's Step 5). That option is the sanctioned exit for non-security work — note *no pin* explicitly and carry on.
+- `/cloud-security-assess` or any wish to assess, score or build a report → `cloud-security-assess`, right away.
+- A security topic without a pin in the transcript → `security-compass` first. Answer after the pin is set or the user chooses to go on without a control.
+- Anything else → just do it.
 
-**4. Delivery self-assessment.** `ls memory/delivery/self-assessment.md`.
-- Absent → offer the skippable intake in one line. Invoke `delivery-management` **only on yes**.
-- Present → an `Explore` subagent returns its ≤3-line summary plus any `## Open questions`; surface those in one line and move on. Don't re-ask.
-- Never blocks.
+## This repository is public
+
+It ships the method, never anybody's data. No names, account ids, addresses, local paths or findings in tracked files, examples included. `scripts/check-private-data.sh` checks this and runs on GitHub for every change.

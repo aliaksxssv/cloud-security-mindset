@@ -64,8 +64,8 @@ memory/security/<domain-slug>/_domain/<scope>.md       # domain mode  — `_doma
 
 Other reserved destinations, used only when the content is plainly theirs:
 - `memory/docs/sources.md` — a new external source registry entry (see Step 4).
-- `memory/delivery/self-assessment.md` — current-state facts; **updated in place**, not appended. Route to the `delivery-management` skill.
-- `memory/assessments/user-profile.md` — assessment evidence; owned by `assess-aws`.
+- `memory/profile.md` — facts about the company and working preferences; **updated in place**, not appended. Owned by the `cloud-security-profile` skill.
+- `memory/assessments/` — assessment files and reports; owned by the `cloud-security-assess` skill.
 
 ### Step 2 — Draft and confirm
 
