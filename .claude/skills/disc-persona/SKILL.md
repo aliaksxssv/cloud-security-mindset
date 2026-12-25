@@ -13,7 +13,6 @@ Trigger on any of:
 
 - User explicitly asks: "pick a buddy", "choose a persona", "change buddy", "switch buddy", "change persona", "switch persona".
 - Russian equivalents: "какой у тебя психотип", "выбери бадди", "смени бадди", "смени персону".
-- CLAUDE.md handoff: at conversation start, no persona file existed in the auto-memory directory (see the "auto memory" section of the system prompt for that directory).
 
 Do **not** invoke on every turn once a persona is set. Once `agent_persona.md` exists, the CLAUDE.md instruction loads it silently and this skill stays quiet until the user asks for a change.
 

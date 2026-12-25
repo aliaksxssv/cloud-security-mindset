@@ -1,0 +1,271 @@
+{
+  "company": "Example Corp",
+  "date": "2026-12-25",
+  "demo": true,
+  "measures": {
+    "SEC02-BP03-CODE-002": {
+      "initial": 0,
+      "present": 0,
+      "desired": 3,
+      "finding": "Repositories are not scanned for secrets, neither old commits nor new ones.",
+      "risk": "A key pushed by mistake stays valid until somebody notices it. Anyone with read access to the code can use it.",
+      "action": "Turn on secret scanning with push protection for all repositories",
+      "evidence": "Interview"
+    },
+    "SEC04-BP03-CLOUD-001": {
+      "initial": 0,
+      "present": 0,
+      "desired": 3,
+      "finding": "Threat detection is off in all accounts.",
+      "risk": "Stolen credentials or a crypto miner would be noticed from the bill, weeks later.",
+      "action": "Enable GuardDuty in every account and region",
+      "evidence": "Read-only check"
+    },
+    "SEC02-BP05-CLOUD-001": {
+      "initial": 0,
+      "present": 0,
+      "desired": 2,
+      "finding": "Nobody reviews unused or old IAM credentials.",
+      "risk": "Keys of former employees keep working.",
+      "action": "Review the IAM credential report every month",
+      "evidence": "Read-only check"
+    },
+    "SEC03-BP07-CLOUD-001": {
+      "initial": 0,
+      "present": 0,
+      "desired": 3,
+      "finding": "There is no list of resources that are open to the internet or to other accounts.",
+      "risk": "A storage bucket can stay public for months without anyone knowing.",
+      "action": "Enable IAM Access Analyzer and close unexpected access",
+      "evidence": "Read-only check"
+    },
+    "SEC04-BP01-CLUSTER-001": {
+      "initial": 0,
+      "present": 0,
+      "desired": 3,
+      "finding": "Kubernetes audit logs are off in both clusters.",
+      "risk": "After an incident nobody can tell who changed what in the cluster.",
+      "action": "Turn on audit logs for both clusters",
+      "evidence": "Read-only check"
+    },
+    "SEC01-BP02-CLUSTER-001": {
+      "initial": 0,
+      "present": 0,
+      "desired": 2,
+      "finding": "All developers have the cluster-admin role.",
+      "risk": "One stolen laptop gives full control of production.",
+      "action": "Replace cluster-admin with namespace roles for developers",
+      "evidence": "Interview"
+    },
+    "SEC11-BP02-CODE-001": {
+      "initial": 0,
+      "present": 0,
+      "desired": 3,
+      "finding": "Open source dependencies are not checked for known vulnerabilities.",
+      "risk": "A public exploit for an old library works until the next planned upgrade.",
+      "action": "Turn on dependency alerts and fix critical ones within 7 days",
+      "evidence": "Interview"
+    },
+    "SEC06-BP01-CONTAINER-002": {
+      "initial": 0,
+      "present": 1,
+      "desired": 3,
+      "finding": "Images are scanned by hand before large releases.",
+      "action": "Scan every image in CI and block critical vulnerabilities",
+      "evidence": "Interview"
+    },
+    "SEC01-BP01-CLOUD-001": {
+      "initial": 1,
+      "present": 1,
+      "desired": 3,
+      "finding": "Production has its own account. Test and shared services live together.",
+      "action": "Move shared services and security tooling to separate accounts",
+      "evidence": "Read-only check"
+    },
+    "SEC02-BP01-CLOUD-001": {
+      "initial": 1,
+      "present": 2,
+      "desired": 3,
+      "finding": "MFA is on for administrators, but not for every user.",
+      "action": "Require MFA for all users",
+      "evidence": "Read-only check"
+    },
+    "SEC04-BP01-CLOUD-001": {
+      "initial": 1,
+      "present": 2,
+      "desired": 3,
+      "finding": "CloudTrail covers all regions. Log file validation is off.",
+      "action": "Turn on log file validation",
+      "evidence": "Read-only check"
+    },
+    "SEC02-BP02-CLOUD-001": {
+      "initial": 0,
+      "present": 1,
+      "desired": 3,
+      "finding": "CI still uses long-lived access keys.",
+      "action": "Move CI to short-lived roles",
+      "evidence": "Interview"
+    },
+    "SEC02-BP03-CLOUD-001": {
+      "initial": 1,
+      "present": 2,
+      "desired": 3,
+      "finding": "Most services read secrets from a vault. Two old ones use environment files.",
+      "action": "Move the two remaining services to the vault",
+      "evidence": "Interview"
+    },
+    "SEC08-BP02-CLOUD-001": {
+      "initial": 1,
+      "present": 2,
+      "desired": 3,
+      "finding": "New volumes are encrypted. Some old databases are not.",
+      "action": "Encrypt the remaining databases",
+      "evidence": "Read-only check"
+    },
+    "SEC05-BP03-CLOUD-002": {
+      "initial": 0,
+      "present": 1,
+      "desired": 2,
+      "finding": "The web firewall protects the main site only.",
+      "action": "Put the public API behind the web firewall",
+      "evidence": "Interview"
+    },
+    "SEC04-BP04-CODE-004": {
+      "initial": 0,
+      "present": 1,
+      "desired": 2,
+      "finding": "Infrastructure code is checked by some teams, on their own machines.",
+      "action": "Run the infrastructure code check in CI",
+      "evidence": "Interview"
+    },
+    "SEC11-BP03-CODE-001": {
+      "initial": 1,
+      "present": 2,
+      "desired": 2,
+      "finding": "An external penetration test runs every year.",
+      "evidence": "Interview"
+    },
+    "SEC01-BP05-CLUSTER-001": {
+      "initial": 2,
+      "present": 3,
+      "desired": 3,
+      "finding": "Both clusters are managed by the cloud provider.",
+      "evidence": "Interview"
+    },
+    "SEC10-BP03-CLOUD-001": {
+      "initial": 1,
+      "present": 2,
+      "desired": 3,
+      "finding": "Audit logs are kept for 90 days.",
+      "action": "Keep audit logs for one year",
+      "evidence": "Read-only check"
+    },
+    "SEC10-BP05-CLOUD-001": {
+      "initial": 0,
+      "present": 1,
+      "desired": 2,
+      "finding": "Responders ask for access during an incident.",
+      "action": "Prepare read-only responder roles in all accounts",
+      "evidence": "Interview"
+    },
+    "SEC11-BP06-CODE-001": {
+      "initial": 2,
+      "present": 3,
+      "desired": 3,
+      "finding": "Every deployment goes through the pipeline.",
+      "evidence": "Interview"
+    },
+    "SEC11-BP04-CODE-001": {
+      "initial": 1,
+      "present": 2,
+      "desired": 3,
+      "finding": "Pull requests need one approval. Security is not on the checklist.",
+      "action": "Add security points to the review checklist",
+      "evidence": "Interview"
+    },
+    "SEC11-BP01-CODE-001": {
+      "initial": 0,
+      "present": 1,
+      "desired": 2,
+      "finding": "New developers get a short introduction only.",
+      "action": "Run a secure coding workshop twice a year",
+      "evidence": "Interview"
+    },
+    "SEC07-BP01-CLOUD-001": {
+      "initial": 0,
+      "present": 1,
+      "desired": 2,
+      "finding": "Customer data is known to the teams, but not labelled.",
+      "action": "Agree on three data classes and label the main data stores",
+      "evidence": "Interview"
+    },
+    "SEC10-BP02-CLOUD-001": {
+      "initial": 0,
+      "present": 1,
+      "desired": 2,
+      "finding": "There is a contact list, but no incident plan.",
+      "action": "Write a two-page incident plan and test it once",
+      "evidence": "Interview"
+    },
+    "SEC03-BP04-CONTAINER-001": {
+      "initial": 0,
+      "present": 1,
+      "desired": 2,
+      "finding": "Some containers still run as root.",
+      "action": "Run containers without root and drop unused capabilities",
+      "evidence": "Interview"
+    },
+    "SEC01-BP02-CLOUD-001": {
+      "initial": 2,
+      "present": 3,
+      "desired": 3,
+      "finding": "The root user is not used, its MFA key is in a safe.",
+      "evidence": "Read-only check"
+    },
+    "SEC05-BP02-CLUSTER-001": {
+      "initial": 0,
+      "present": 0,
+      "desired": 2,
+      "finding": "Any pod can reach any other pod.",
+      "action": "Start with default-deny network policies in production",
+      "evidence": "Interview"
+    },
+    "SEC06-BP04-CONTAINER-002": {
+      "initial": 0,
+      "present": 0,
+      "desired": 1,
+      "finding": "Images are not signed.",
+      "action": "Sign production images in CI",
+      "evidence": "Interview"
+    },
+    "SEC09-BP02-CLOUD-001": {
+      "initial": 2,
+      "present": 3,
+      "desired": 3,
+      "finding": "TLS is required on all public endpoints.",
+      "evidence": "Read-only check"
+    },
+    "SEC03-BP01-CLOUD-001": {
+      "initial": 1,
+      "present": 2,
+      "desired": 2,
+      "finding": "Access is granted through roles.",
+      "evidence": "Interview"
+    },
+    "SEC09-BP03-CLUSTER-001": {
+      "present": -2
+    },
+    "SEC11-BP03-CODE-002": {
+      "present": -2
+    },
+    "SEC03-BP09-CLOUD-001": {
+      "present": -2
+    },
+    "SEC08-BP01-CLOUD-001": {
+      "skipped": "waiting for the platform team"
+    },
+    "SEC02-BP03-CONTAINER-001": {
+      "skipped": "answer unknown"
+    }
+  }
+}

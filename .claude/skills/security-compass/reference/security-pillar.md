@@ -402,6 +402,11 @@ Preparation, operations during an incident, and post-incident learning.
   one_liner: Run game days/tabletop exercises to test plans and tooling.
   keywords: game day, tabletop exercise, IR simulation, red/purple team exercise
 
+- id: SEC10-BP08
+  title: Establish a framework for learning from incidents
+  one_liner: Run post-incident reviews and turn the lessons into tracked improvements.
+  keywords: post-incident review, postmortem, retrospective, lessons learned, root cause analysis, blameless
+
 ### Domain: Application security
 
 #### SEC11 — How do you incorporate and validate the security properties of applications throughout the design, development, and deployment lifecycle?

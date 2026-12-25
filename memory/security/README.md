@@ -2,7 +2,7 @@
 
 This folder is a living team knowledge base of security discussions and decisions, organized along two axes:
 
-1. **What** — a specific control from the [AWS Well-Architected Security Pillar](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html) (one of ~62 best practices like *SEC08-BP02 Enforce encryption at rest*).
+1. **What** — a specific control from the [AWS Well-Architected Security Pillar](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html) (one of 63 best practices like *SEC08-BP02 Enforce encryption at rest*).
 2. **Where** — one of the **4Cs** scopes that give this repo its name: **code, cloud, cluster, container** (or `cross` when a discussion genuinely spans multiple).
 
 The same control is a very different conversation in each scope — *least privilege* in AWS IAM is not the same as in Kubernetes RBAC, container runtime caps, or application-level authorization. Keeping them in separate files preserves precision.
